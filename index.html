@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskFlow — Мои задачи</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./script.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="magnifier" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="m2 6 2 2 4-4M11 6h10M2 13l2 2 4-4m3 2h10M4 20h.1m6.9 0h10"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="tag" viewBox="0 0 24 24"><path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M3 6h11M3 11h8m-8 5h5m10-11v15m-4-4 4 4 4-4"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1Zm10-10 5 5"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14m-9 4v7m4-7v7"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <button class="brand" title="Все задачи" aria-label="TaskFlow — сбросить фильтры">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#9175ef" stroke="none"/><path d="m8 17 7 7L28 10m-9 16 8-8" stroke="white" stroke-width="3"/></svg>
+        TaskFlow
+      </button>
+      <button id="help" type="button" aria-label="Пройти обучение" title="Пройти обучение">?</button>
+      <button id="theme" type="button" aria-label="Светлая тема"><svg><use href="#sun"/></svg></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>Мои задачи</h1>
+      <button class="date" aria-haspopup="dialog" title="Открыть календарь"><svg><use href="#calendar"/></svg><time></time></button>
+    </div>
+    <section class="stats" aria-label="Статистика">
+      <button data-filter="all"><svg><use href="#list"/></svg><span>Всего задач</span><strong id="total">0</strong></button>
+      <button data-filter="active"><svg><use href="#clock"/></svg><span>Активные</span><span class="active-count"><strong id="active">0</strong><small id="overdueCount" hidden></small></span></button>
+      <button data-filter="done"><svg><use href="#check"/></svg><span>Выполнено</span><strong id="done">0</strong></button>
+      <button id="openProgress" aria-haspopup="dialog"><i id="ring"></i><span>Прогресс</span><strong id="progress">0%</strong></button>
+    </section>
+    <form id="composer">
+      <input id="title" aria-label="Название задачи" placeholder="Что нужно сделать?" maxlength="250" required autocomplete="off">
+      <div class="dropdown">
+        <button type="button" class="picker" aria-haspopup="menu" aria-expanded="false" aria-controls="categoryMenu">
+        <svg><use href="#tag"/></svg>
+        <span id="label">Без метки</span><svg class="arrow"><use href="#down"/></svg>
+        </button>
+        <div class="menu" id="categoryMenu" role="menu" hidden></div>
+        <select hidden id="category" aria-label="Метка">
+          <option value="">Без метки</option>
+          <option value="work">Работа</option>
+          <option value="personal">Личное</option>
+          <option value="study">Учёба</option>
+        </select>
+      </div>
+      <button id="due" type="button" aria-haspopup="dialog" title="Дата выполнения">
+        <svg><use href="#calendar"/></svg><span>Срок</span>
+      </button>
+      <button id="submit"><svg><use href="#plus"/></svg><span>Добавить</span></button>
+      <button type="button" id="cancel" hidden>Отмена</button>
+    </form>
+    <p id="warning" role="alert"></p>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Фильтр задач">
+        <button data-filter="all">Все</button>
+        <button data-filter="active">Активные</button>
+        <button data-filter="done">Выполненные</button>
+      </div>
+      <div class="search" role="search">
+        <svg aria-hidden="true"><use href="#magnifier"/></svg>
+        <input id="query" type="search" placeholder="Поиск задач" aria-label="Поиск по названию" autocomplete="off">
+        <button id="clear" aria-label="Очистить поиск" hidden><svg><use href="#cross"/></svg></button>
+      </div>
+      <div class="dropdown">
+        <button type="button" class="picker" aria-haspopup="menu" aria-expanded="false" aria-controls="sortingMenu">
+        <svg><use href="#sort"/></svg><span id="order">Сначала новые</span><svg class="arrow"><use href="#down"/></svg>
+        </button>
+        <div class="menu" id="sortingMenu" role="menu" hidden></div>
+        <select hidden id="sorting" aria-label="Сортировка">
+          <option value="new">Сначала новые</option>
+          <option value="old">Сначала старые</option>
+          <option value="abc">По алфавиту</option>
+        </select>
+      </div>
+    </div>
+    <button id="dayFilter" hidden><span></span><svg><use href="#cross"/></svg></button>
+    <ul id="tasks" aria-label="Задачи"></ul>
+    <div id="empty" hidden>
+      <div class="empty-icon"><svg aria-hidden="true"><use href="#list"/></svg></div>
+      <h2></h2>
+      <p></p>
+      <button id="emptyAction"></button>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+  <dialog id="planner" aria-labelledby="plannerTitle">
+    <div class="dialog-head">
+      <h2 id="plannerTitle">Календарь</h2>
+      <button class="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    </div>
+    <div class="month-nav">
+      <button id="prev" aria-label="Предыдущий месяц">‹</button>
+      <strong id="month" aria-live="polite"></strong>
+      <button id="next" aria-label="Следующий месяц">›</button>
+    </div>
+    <div class="week" aria-hidden="true">
+      <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+    </div>
+    <div id="days"></div>
+    <div class="day-head"><strong id="chosen"></strong><button id="today">Сегодня</button></div>
+    <div id="agenda"></div>
+    <div class="dialog-actions">
+      <button id="secondary"></button>
+      <button id="applyDay"></button>
+    </div>
+  </dialog>
+  <dialog id="analytics" aria-labelledby="chartTitle">
+    <div class="dialog-head">
+      <h2 id="chartTitle">Прогресс задач</h2>
+      <button class="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    </div>
+    <div class="chart">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="track" cx="60" cy="60" r="48"/>
+        <circle class="completed" cx="60" cy="60" r="48" pathLength="100"/>
+        <circle class="current" cx="60" cy="60" r="48" pathLength="100"/>
+        <circle class="late" cx="60" cy="60" r="48" pathLength="100"/>
+      </svg>
+      <div class="center"><strong></strong><span aria-live="polite"></span></div>
+    </div>
+    <p id="remaining"></p>
+    <div id="legend">
+      <button class="completed">Выполненные<span></span><b></b></button>
+      <button class="current">Активные<span></span><b></b></button>
+      <button class="late">Просроченные<span></span><b></b></button>
+    </div>
+    <section id="breakdown" hidden>
+      <h3></h3>
+      <div id="groupTasks" tabindex="0" role="list"></div>
+    </section>
+  </dialog>
+  <dialog id="welcome" aria-labelledby="welcomeTitle">
+    <div class="empty-icon"><svg aria-hidden="true"><use href="#list"/></svg></div>
+    <h2 id="welcomeTitle">Добро пожаловать в TaskFlow</h2>
+    <p>Покажем за шесть шагов, как планировать задачи и следить за прогрессом.</p>
+    <button id="startTour">Пройти обучение</button>
+    <button id="skipWelcome">Пропустить</button>
+  </dialog>
+  <dialog id="tour" aria-labelledby="stepTitle" aria-describedby="stepText">
+    <div id="spotlight"></div>
+    <div id="tip">
+      <div class="dialog-head"><span id="stepNumber"></span><button id="skipTour">Пропустить</button></div>
+      <div aria-live="polite">
+        <h2 id="stepTitle"></h2>
+        <p id="stepText"></p>
+      </div>
+      <div id="example" hidden><svg><use href="#check"/></svg>Пример задачи<svg><use href="#edit"/></svg><svg><use href="#trash"/></svg></div>
+      <div class="dialog-actions">
+        <button id="backStep">Назад</button>
+        <button id="nextStep">Далее</button>
+      </div>
+    </div>
+  </dialog>
+  <div id="notifications"></div>
+  <template id="row">
+    <li>
+      <label class="task"><input type="checkbox"><span></span></label>
+      <div class="details"><time hidden></time><span class="badge"></span></div>
+      <button class="edit" title="Редактировать"><svg><use href="#edit"/></svg></button>
+      <button class="delete" title="Удалить"><svg><use href="#trash"/></svg></button>
+    </li>
+  </template>
+</body>
+</html>
